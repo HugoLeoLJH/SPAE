@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="js/loopscan.js"></script>
+    <title>Document</title>
+    
+</head>
+
+<body>
+    <script>
+
+        function generateRandomBinaryString(length) {
+            let result = '';
+            for (let i = 0; i < length; i++) {
+                result += Math.floor(Math.random() * 2);
+            }
+            return result;
+        }
+        var bitSequence=generateRandomBinaryString(512);
+        console.log("bitsequence=",bitSequence);
+        var d0=0;
+        var p0=0;
+        function WaitTime(t)
+        {
+            let s=performance.now();
+            let e=performance.now();
+            while(e-s<t)
+            {
+                e=performance.now();
+            }
+
+        }
+        function performanceToDate(k)
+        {
+            return d0+k-p0;
+        }
+        function dateToPerformance(t)
+        {
+            return t-d0+p0;
+        }
+
+        var num=0;
+        var ftime=0;
+        var threshold=100;
+        var t0=0;
+        var T=200;
+        var ss_time=0;
+        var send_request_num=350;
+        var host_io_net = {
+            name : "Host's I/O Thread (with fetch requests)",
+            loopD: function loopD(e){
+
+            },
+       
+            loop : function loop(e) {
+                console.log("num=",num);
+                if(t0==0)
+                {
+                    d0=Date.now();
+                    p0=performance.now();
+                    let a=performanceToDate(p0);
+                    let b=Math.floor((a)/(T/2));
+                    if(b%2==1)
+                    {
+                        t0=(b+1)*(T/2);
+                    }else{
+                        t0=(b+2)*(T/2);
+                    }
+                    console.log("startInterval=",t0);
+                    t0=dateToPerformance(t0);
+                    
+                }
+                console.log("(t0+num*T)=",performanceToDate(t0+num*T));
+                if(bitSequence[num]=='1')
+                {
+                    console.log("bit1");
+                    while(1)
+                    {
+                        
+                        if((performance.now())>(t0+num*T+20))
+                        {
+                            break;
+                        }
+                    }
+
+                    // console.log("start");
+                    // console.log("(t0+num*T)=",performanceToDate(t0+num*T));
+                    // console.log("performance=",performanceToDate(performance.now()));
+
+                    let ta = performance.now();
+                    for(let i=0;i<send_request_num;i++)
+                    {
+                        fetch('//1/').catch(_auxDb);
+                    }
+                    let tb = performance.now();
+                    ss_time+=tb - ta;
+                    if(num<bitSequence.length)
+                    {
+                        fetch('//1/').catch(_auxCb);
+                    }else{
+                        console.log("End");
+                        //console.log("ss_time=",ss_time);
+                    }
+                    
+                    // console.log("end");
+                    // console.log("(t0+num*T)=",performanceToDate(t0+num*T));
+                    // console.log("performance=",performanceToDate(performance.now()));
+                    num++;
+                }else{
+                    console.log("bit0");
+                    /*
+                    while(1)
+                    {
+                        if((performance.now()+performance.timing.navigationStart)>(t0+(num+1)*T))
+                        {
+                            break;
+                        }
+                    }*/
+                    
+                    num++;
+                    if(num<bitSequence.length)
+                    {
+                        fetch('//1/').catch(_auxCb);
+                    }else{
+                        //console.log("ss_time=",ss_time);
+                        console.log("End");
+                    }
+                }
+                
+                //fetch('//1').catch(_auxCb);
+            },
+            start : function start() {
+                i = 0;
+                buffer = new Float64Array(SZ);
+                _auxCb = this.loop;
+                _auxDb = this.loopD;
+                this.loop();
+            },
+            stop : function stop() {
+                _auxCb = null;
+                return buffer;
+            }
+        }
+
+
+
+        host_io_net.start();
+    
+
+    </script>
+</body>
+</html>
